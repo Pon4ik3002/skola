@@ -3,55 +3,98 @@
 
 #include <iostream>
 #include <clocale>
+#include <vector>
+
 using namespace std;
 
+void make_words(std::vector<std::string>& data)
+{
+    cout << " Сколько строк ?\n";
+    int n;
+    cin >> n;
+    for (int i = 0; i < n; i++)
+    {
+        bool isValed = false;
+        do {
+            cout << " Введи слова с концом на 0\n";
+            string words;
+            cin >> words;
+            if (words.size() < 60) {
+                if (words[words.size()-1] == '0') {
+                    data.insert(data.begin() + i, words);
+                    isValed = true;
+                }else {
+                    cout << " в конце слова должен быть 0!\n";
+                    isValed = false;
+                }
+            }
+            else {
+                cout << " Строка слишком длинная!\n";
+                isValed = false;
+            }
+        } while (!isValed);
+    }
+}
+typedef vector <string> vec;
+typedef vec::iterator iV;
+
+void print_words(vec& data)
+{
+    for (auto iV = data.begin(); iV != data.end(); iV++)
+    {
+        cout << *iV << endl;
+    }
+}
+string extractWord(const string& row, size_t& pos) {
+    string word;
+    while (pos < row.size() && row[pos] != '0') {
+        word += row[pos];
+        ++pos;
+    }
+    if (pos < row.size() && row[pos] == '0') {
+        ++pos; 
+    }
+    return word;
+}
+void print_Ready_Words(const vector<string>& arr, size_t maxLen = 60) {
+    string line = "(";
+    for (const string& row : arr) {
+        size_t pos = 0;
+        while (pos < row.size()) {
+            string word = extractWord(row, pos);
+            if (word.empty()) continue;
+            string add = (line == "(" ? word : "," + word);
+            if (line.size() + add.size() + 1 > maxLen) {
+                cout << line << ")\n";
+                line = "(" + word;
+            }
+            else {
+                line += add;
+            }
+        }
+        if (line != "(") {
+            if (line.size() + 1 > maxLen) {
+                cout << line << ")\n";
+                line = "(";
+            }
+            else {
+                cout << line << ")\n";
+                line = "(";
+            }
+        }
+    }
+    if (line != "(") {
+        cout << line << ")\n";
+    }
+}
 int main()
 {
     setlocale(LC_ALL, "Russian");
-    int x, y;
-    const int xmax = 15;
-    const int ymax = 15;
-    int a[xmax][ymax];
-    string strings;
-    bool arealRangeBool = true;
-    do {
-        cout << "Введите Х(Макс.= 15)\n";
-        cin >> x;
-        if (0 < x && x <= 15) {
-            arealRangeBool = false;
-        }
-    } while (arealRangeBool);
-    arealRangeBool = true;
-    do {
-        cout << "Введите Y(Макс.= 15)\n";
-        cin >> y;
-        if (0 < x && y <= 15) {
-            arealRangeBool = false;
-        }
-    } while (arealRangeBool);
-    cout << "Enter numbers" << endl;
-     for (int i{}; i < x; ++i)
-     {
-        for (int j{}; j < y; j++)
-        { 
-            if (j == y-1) { a[i][j] = 0; }
-            else {
-                 a[i][j] = rand()%41 + 1; 
-            }
-        }
-     }
-     for (int i{}; i < x; ++i)
-     {
-         for (int j{}; j < y; j++) {
-             cout << a[i][j] << " ";
-         }
-         cout << endl;
-     }
-     for (int i{}; i < x; ++i) {
-         for (int n : a[i])
-             strings = strings + "n";
-
-     }
+    vec data;
+    make_words(data);
+    print_words(data);
+    print_Ready_Words(data);
+    return 0;
 
 }
 
